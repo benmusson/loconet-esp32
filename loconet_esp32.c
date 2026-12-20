@@ -250,9 +250,18 @@ static esp_err_t esp32_create_event_set(LocoNetEsp32 *esp32) {
     return ESP_OK;
 }
 
-static esp_err_t esp32_start_line_isr(LocoNetEsp32 *esp32) {
+static bool esp32_isr_service_ready;
+
+static esp_err_t esp32_install_isr_service(void) {
+    if (esp32_isr_service_ready) return ESP_OK;
     const esp_err_t installed = gpio_install_isr_service(0);
-    if (installed != ESP_OK && installed != ESP_ERR_INVALID_STATE) return installed;
+    esp32_isr_service_ready = installed == ESP_OK || installed == ESP_ERR_INVALID_STATE;
+    return esp32_isr_service_ready ? ESP_OK : installed;
+}
+
+static esp_err_t esp32_start_line_isr(LocoNetEsp32 *esp32) {
+    const esp_err_t installed = esp32_install_isr_service();
+    if (installed != ESP_OK) return installed;
     esp_err_t err = gpio_set_intr_type(esp32->config.rx_pin, esp32_space_edge(&esp32->config));
     if (err == ESP_OK) err = gpio_isr_handler_add(esp32->config.rx_pin, esp32_line_isr, esp32);
     if (err != ESP_OK) return err;
