@@ -26,22 +26,26 @@ static bool log_loco_speed(const LocoNetMessageRaw *message) {
 static bool log_switch_request(const LocoNetMessageRaw *message) {
     LocoNetMessageSwitchRequest request;
     if (!loconet_message_switch_request_decode(message, &request)) return false;
-    ESP_LOGI(TAG,
-             "Switch: %u, Direction: %s, Output: %s",
-             request.address,
-             request.direction == LOCONET_SWITCH_DIRECTION_CLOSED ? "closed" : "thrown",
-             request.output == LOCONET_SWITCH_OUTPUT_ON ? "on" : "off");
+    ESP_LOGI(
+        TAG,
+        "Switch: %u, Direction: %s, Output: %s",
+        request.address,
+        request.direction == LOCONET_SWITCH_DIRECTION_CLOSED ? "closed" : "thrown",
+        request.output == LOCONET_SWITCH_OUTPUT_ON ? "on" : "off"
+    );
     return true;
 }
 
 static bool log_input_report(const LocoNetMessageRaw *message) {
     LocoNetMessageInputReport report;
     if (!loconet_message_input_report_decode(message, &report)) return false;
-    ESP_LOGI(TAG,
-             "Input: %u, Source: %s, State: %s",
-             report.address,
-             report.source == LOCONET_INPUT_SOURCE_SWITCH ? "switch" : "aux",
-             report.state == LOCONET_INPUT_STATE_ON ? "on" : "off");
+    ESP_LOGI(
+        TAG,
+        "Input: %u, Source: %s, State: %s",
+        report.address,
+        report.source == LOCONET_INPUT_SOURCE_SWITCH ? "switch" : "aux",
+        report.state == LOCONET_INPUT_STATE_ON ? "on" : "off"
+    );
     return true;
 }
 

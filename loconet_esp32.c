@@ -225,8 +225,9 @@ static esp_err_t esp32_configure_uart(const LocoNetEsp32Config *config) {
         .source_clk = UART_SCLK_DEFAULT,
     };
     esp_err_t err = uart_param_config(config->uart_port, &uart_config);
-    if (err == ESP_OK)
+    if (err == ESP_OK) {
         err = uart_set_pin(config->uart_port, config->tx_pin, config->rx_pin, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    }
     if (err == ESP_OK) err = uart_set_line_inverse(config->uart_port, esp32_line_inverse(config, false));
     if (err == ESP_OK) err = uart_set_rx_full_threshold(config->uart_port, ESP32_RX_FULL_THRESHOLD);
     if (err == ESP_OK) err = uart_set_rx_timeout(config->uart_port, ESP32_RX_TIMEOUT_SYMBOLS);
@@ -235,7 +236,13 @@ static esp_err_t esp32_configure_uart(const LocoNetEsp32Config *config) {
 
 static esp_err_t esp32_start_uart(LocoNetEsp32 *esp32) {
     const esp_err_t err = uart_driver_install(
-        esp32->config.uart_port, ESP32_RX_BUFFER_SIZE, 0, ESP32_UART_QUEUE_LENGTH, &esp32->uart_queue, 0);
+        esp32->config.uart_port,
+        ESP32_RX_BUFFER_SIZE,
+        0,
+        ESP32_UART_QUEUE_LENGTH,
+        &esp32->uart_queue,
+        0
+    );
     if (err != ESP_OK) return err;
     esp32->uart_installed = true;
     return esp32_configure_uart(&esp32->config);
