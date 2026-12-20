@@ -4,6 +4,9 @@ loconet-esp32 connects [loconet-c](https://github.com/benmusson/loconet-c) to a 
 drives the line through a UART, watches the receive pin with an edge interrupt, and times bus access with an
 `esp_timer`. Framing, message encoding and the specification's bus access rules all live in loconet-c.
 
+The API reference for the latest release is at
+[benmusson.github.io/loconet-esp32](https://benmusson.github.io/loconet-esp32/).
+
 Versions before 1.0 may change the API in any release. CHANGELOG.md lists each change.
 
 ## Using it
@@ -70,7 +73,7 @@ git ls-files '*.c' '*.h' | xargs clang-format -i
 ## Documentation
 
 The API reference comes from the Doxygen comments in `loconet_esp32.h`. CI builds it on every push and fails on a
-documentation error. To build it locally:
+documentation error, and each release tag publishes it to GitHub Pages. To build it locally:
 
 ```sh
 mkdir -p build
