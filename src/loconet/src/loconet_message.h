@@ -221,6 +221,13 @@ typedef struct LocoNetMessageMoveSlots {
     uint8_t destination;
 } LocoNetMessageMoveSlots ;
 
+// DCC function groups sent as raw DCC packets (OPC_IMM_PACKET); F0..F8 go in slot messages.
+typedef enum LocoNetDccFunctionGroup {
+    LOCONET_DCC_FUNCTIONS_F9_F12,   // bits 0..3 = F9..F12
+    LOCONET_DCC_FUNCTIONS_F13_F20,  // bits 0..7 = F13..F20
+    LOCONET_DCC_FUNCTIONS_F21_F28,  // bits 0..7 = F21..F28
+} LocoNetDccFunctionGroup ;
+
 // Request loco address (OPC_LOCO_ADR)
 typedef struct LocoNetMessageLocoAddress {
     uint16_t address;
@@ -307,5 +314,12 @@ LocoNetMessageRaw loconet_message_move_slots_serialize(const LocoNetMessageMoveS
 
 LocoNetMessageLocoAddress loconet_message_loco_address_deserialize(const LocoNetMessageRaw *raw);
 LocoNetMessageRaw loconet_message_loco_address_serialize(const LocoNetMessageLocoAddress *message);
+
+// Two-byte messages with no data: LOCONET_OPC_GPON, _GPOFF, _IDLE, _GPBUSY.
+LocoNetMessageRaw loconet_message_opcode_only_serialize(LocoNetOPCode opcode);
+
+// F9..F28 for a loco address as an OPC_IMM_PACKET DCC packet (repeated `repeats` times, 0..7).
+LocoNetMessageRaw loconet_message_dcc_functions_serialize(uint16_t address, LocoNetDccFunctionGroup group,
+                                                          uint8_t bits, uint8_t repeats);
 
 #endif /* !LOCONET_MESSAGE_H */

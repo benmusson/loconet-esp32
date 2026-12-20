@@ -277,6 +277,52 @@ LocoNetMessageRaw loconet_message_move_slots_serialize(const LocoNetMessageMoveS
     return two_byte_message(LOCONET_OPC_MOVE_SLOTS, message->source, message->destination);
 }
 
+LocoNetMessageRaw loconet_message_opcode_only_serialize(LocoNetOPCode opcode) {
+    LocoNetMessageRaw raw = loconet_message_raw_start();
+    loconet_message_raw_add(&raw, opcode);
+    loconet_message_raw_add(&raw, raw.checksum);
+    loconet_message_raw_end(&raw);
+    return raw;
+}
+
+/* OPC_IMM_PACKET: ED 0B 7F <REPS> <DHI> <IM1..IM5> <CHK>
+ *   REPS: bits 6..4 = number of DCC bytes (no error byte), bits 2..0 = repeat count
+ *   DHI:  bit n = bit 7 of IM(n+1); IMx carry the low 7 bits */
+LocoNetMessageRaw loconet_message_dcc_functions_serialize(uint16_t address, LocoNetDccFunctionGroup group,
+                                                          uint8_t bits, uint8_t repeats) {
+    uint8_t dcc[5] = { 0 };
+    uint8_t n = 0;
+
+    if (address >= 1 && address <= 127) {
+        dcc[n++] = (uint8_t)address;                    // short address
+    } else {
+        dcc[n++] = 0xC0 | ((address >> 8) & 0x3F);      // long address
+        dcc[n++] = address & 0xFF;
+    }
+
+    switch (group) {
+        case LOCONET_DCC_FUNCTIONS_F9_F12:  dcc[n++] = 0xA0 | (bits & 0x0F); break;   // 101SDDDD, S=0
+        case LOCONET_DCC_FUNCTIONS_F13_F20: dcc[n++] = 0xDE; dcc[n++] = bits; break;
+        case LOCONET_DCC_FUNCTIONS_F21_F28: dcc[n++] = 0xDF; dcc[n++] = bits; break;
+    }
+
+    uint8_t dhi = 0;
+    for (int i = 0; i < 5; i++) {
+        if (dcc[i] & 0x80) dhi |= (1 << i);
+    }
+
+    LocoNetMessageRaw raw = loconet_message_raw_start();
+    loconet_message_raw_add(&raw, LOCONET_OPC_IMM_PACKET);
+    loconet_message_raw_add(&raw, 0x0B);
+    loconet_message_raw_add(&raw, 0x7F);
+    loconet_message_raw_add(&raw, ((n & 0x07) << 4) | (repeats & 0x07));
+    loconet_message_raw_add(&raw, dhi);
+    for (int i = 0; i < 5; i++) loconet_message_raw_add(&raw, dcc[i] & 0x7F);
+    loconet_message_raw_add(&raw, raw.checksum);
+    loconet_message_raw_end(&raw);
+    return raw;
+}
+
 /* <0xBF> <ADR_HI> <ADR_LO> <CHK>: address = ADR_HI << 7 | ADR_LO */
 LocoNetMessageLocoAddress loconet_message_loco_address_deserialize(const LocoNetMessageRaw *raw) {
     return (LocoNetMessageLocoAddress) { .address = (raw->data[1] << 7) | raw->data[2] };
