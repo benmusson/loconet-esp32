@@ -1,32 +1,35 @@
-name: 'build'
+name: Build
 
 on:
   push:
-    branches:
-      - 'main'
   pull_request:
-    types: [opened, reopened, synchronize]
-  schedule:
-    - cron: '0 1 * * 6'
 
 jobs:
-  build:
+  examples:
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        idf_ver: ["release-v5.1", "latest"]
-        idf_target: ["esp32"]
-    runs-on: ubuntu-22.04
-    container: espressif/idf:${{ matrix.idf_ver }}
+        idf: [v5.1.4, latest]
+        example: [monitor, switch, sensor]
+    container: espressif/idf:${{ matrix.idf }}
     steps:
-      - uses: actions/checkout@v1
-        with:
-          submodules: recursive
-
-      - name: Build for ${{ matrix.idf_target }}
-        env:
-            IDF_TARGET: ${{ matrix.idf_target }}
+      - uses: actions/checkout@v4
+      - name: Build
         shell: bash
-        working-directory: examples/loconet-monitor
+        working-directory: examples/${{ matrix.example }}
         run: |
-          . ${IDF_PATH}/export.sh
+          . "$IDF_PATH/export.sh"
           idf.py build
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install clang-format
+        run: pip install clang-format==21.1.8
+      - name: Check formatting
+        run: git ls-files '*.c' '*.h' | xargs clang-format --dry-run --Werror

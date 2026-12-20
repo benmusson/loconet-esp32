@@ -1,8 +1,14 @@
-version: "0.0.2"
-description: LocoNet library for ESP-32
+version: "0.1.0"
+description: ESP32 port for loconet-c, a portable LocoNet library
 url: https://github.com/benmusson/loconet-esp32
-issues: https://github.com/benmusson/loconet-esp32/issues
 repository: https://github.com/benmusson/loconet-esp32.git
-license: GPL
+issues: https://github.com/benmusson/loconet-esp32/issues
+license: GPL-3.0-or-later
 dependencies:
   idf: ">=5.1"
+  loconet-c:
+    git: https://github.com/benmusson/loconet-c.git
+    version: v0.1.1
+files:
+  exclude:
+    - ".github/**"
