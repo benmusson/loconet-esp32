@@ -7,11 +7,11 @@ AllowShortBlocksOnASingleLine: Never
 AllowShortLoopsOnASingleLine: true
 BreakBeforeBinaryOperators: NonAssignment
 AlignOperands: AlignAfterOperator
-AlignAfterOpenBracket: Align
+AlignAfterOpenBracket: BlockIndent
 AlignTrailingComments: false
 AlignConsecutiveMacros: false
 BinPackArguments: false
-BinPackParameters: true
+BinPackParameters: OnePerLine
 Cpp11BracedListStyle: true
 BreakBinaryOperations: RespectPrecedence
 IncludeBlocks: Preserve
@@ -19,3 +19,7 @@ SortIncludes: Never
 SpaceAfterCStyleCast: false
 PointerAlignment: Right
 InsertNewlineAtEOF: true
+ContinuationIndentWidth: 4
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowAllArgumentsOnNextLine: false
+PenaltyReturnTypeOnItsOwnLine: 10000
