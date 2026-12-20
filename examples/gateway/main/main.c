@@ -39,7 +39,7 @@ static void message_send_task(void *arg) {
 
     const LocoNetMessageSwitchRequest message = {
         .address = 65,
-        .direction = LOCONET_SWITCH_DIRECTION_OPEN,
+        .direction = LOCONET_SWITCH_DIRECTION_CLOSED,
         .output = LOCONET_SWITCH_OUTPUT_OFF
     };
     LocoNetMessageRaw raw = loconet_message_switch_request_serialize(&message);
