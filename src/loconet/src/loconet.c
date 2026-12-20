@@ -9,7 +9,7 @@ typedef struct LocoNetInterface {
 } LocoNetInterface ;
 
 LocoNetInterfaceHandle loconet_interface_new(void) {
-    LocoNetInterfaceHandle handle = malloc(sizeof(LocoNetInterface));
+    LocoNetInterfaceHandle handle = calloc(1, sizeof(LocoNetInterface));
     handle->read_callback = NULL;
     handle->write_callback = NULL;
     return handle;
