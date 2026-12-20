@@ -37,7 +37,7 @@ static uart_config_t loconet_esp32_uart_config = {
 };
 
 LocoNetUartInterfaceHandle loconet_uart_handle_new(LocoNetUartConfig *uart_config) {
-    LocoNetUartInterfaceHandle handle = malloc(sizeof(LocoNetUartInterface));
+    LocoNetUartInterfaceHandle handle = calloc(1, sizeof(LocoNetUartInterface));
 
     (*handle).uart_config = *uart_config;
     (*handle).uart_queue = NULL;
@@ -81,7 +81,7 @@ LocoNetUartInterfaceHandle loconet_uart_start(LocoNetUartConfig uart_config) {
 
     char task_name[20];
     snprintf(task_name, 20, "loconet_uart_%d", uart_config.uart_port);
-    xTaskCreate(loconet_uart_event_task, task_name, LOCONET_UART_TASK_SIZE, &handle, 12, task_handle);
+    xTaskCreate(loconet_uart_event_task, task_name, LOCONET_UART_TASK_SIZE, handle, 12, task_handle);
 
     return handle;
 }
@@ -113,7 +113,7 @@ void loconet_uart_message_received(LocoNetUartInterfaceHandle handle, LocoNetMes
 }
 
 static void loconet_uart_event_task(void *pvParameters) {
-    LocoNetUartInterfaceHandle handle = *(LocoNetUartInterfaceHandle *)pvParameters;
+    LocoNetUartInterfaceHandle handle = (LocoNetUartInterfaceHandle)pvParameters;
 
     LocoNetUartConfig uart_config = *loconet_uart_config_get(handle);
     const QueueHandle_t queue = *loconet_uart_queue_get(handle);
