@@ -8,7 +8,7 @@ dependencies:
   idf: ">=5.1"
   loconet-c:
     git: https://github.com/benmusson/loconet-c.git
-    version: v0.1.0
+    version: v0.1.1
 files:
   exclude:
     - ".github/**"
