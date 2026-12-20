@@ -49,7 +49,8 @@ callbacks and sending.
 Each example shows one part of the API:
 
 - `examples/monitor` logs every message on the bus, decoding speed, switch and sensor messages.
-- `examples/switch` sends a switch request every 2 seconds and logs what `on_transmitted` reports.
+- `examples/switch` moves switch 1 every 2 seconds, sending ON and then OFF 200 ms later, and logs what
+  `on_transmitted` reports for each request.
 - `examples/sensor` reads two GPIO pins and sends an input report whenever one changes.
 
 They use UART 1 with TX on GPIO 5 and RX on GPIO 4, as on the ESP32 LocoNet/RS485 board. Change

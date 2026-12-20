@@ -12,7 +12,6 @@
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
-#include "hal/uart_ll.h"
 
 #define ESP32_RX_BUFFER_SIZE 256
 #define ESP32_UART_QUEUE_LENGTH 32
@@ -23,6 +22,8 @@
 #define ESP32_TASK_NAME "loconet"
 #define ESP32_TASK_STACK_SIZE 4096
 #define ESP32_TASK_PRIORITY 12
+#define ESP32_OWN_MARGIN_US LOCONET_BIT_US
+#define ESP32_OWN_BYTE_US (LOCONET_BYTE_BITS * LOCONET_BIT_US + ESP32_OWN_MARGIN_US)
 
 struct LocoNetEsp32 {
     LocoNet *loconet;
@@ -39,6 +40,7 @@ struct LocoNetEsp32 {
     bool uart_installed;
     bool isr_added;
     volatile bool stopping;
+    volatile uint32_t own_until_us;
 };
 
 typedef void (*Esp32UartHandler)(LocoNetEsp32 *esp32, const uart_event_t *event);
@@ -56,19 +58,32 @@ static gpio_int_type_t esp32_space_edge(const LocoNetEsp32Config *config) {
     return config->rx_invert ? GPIO_INTR_POSEDGE : GPIO_INTR_NEGEDGE;
 }
 
+static uint32_t IRAM_ATTR esp32_clock_us(void) {
+    return (uint32_t)esp_timer_get_time();
+}
+
+static bool IRAM_ATTR esp32_before(const uint32_t time_us, const uint32_t limit_us) {
+    return (int32_t)(time_us - limit_us) < 0;
+}
+
+static void esp32_mark_own_until(LocoNetEsp32 *esp32, const uint32_t duration_us) {
+    esp32->own_until_us = esp32_clock_us() + duration_us;
+}
+
 static int64_t esp32_now_us(void *ctx) {
     (void)ctx;
     return esp_timer_get_time();
 }
 
 static void esp32_write(void *ctx, const uint8_t *data, const uint8_t size) {
-    const LocoNetEsp32 *const esp32 = ctx;
+    LocoNetEsp32 *const esp32 = ctx;
+    esp32_mark_own_until(esp32, size * ESP32_OWN_BYTE_US);
     uart_write_bytes(esp32->config.uart_port, data, size);
 }
 
 static void esp32_send_break(void *ctx, const uint32_t duration_us) {
-    const LocoNetEsp32 *const esp32 = ctx;
-    uart_ll_txfifo_rst(UART_LL_GET_HW(esp32->config.uart_port));
+    LocoNetEsp32 *const esp32 = ctx;
+    esp32_mark_own_until(esp32, duration_us + ESP32_OWN_MARGIN_US);
     uart_set_line_inverse(esp32->config.uart_port, esp32_line_inverse(&esp32->config, true));
     esp_rom_delay_us(duration_us);
     uart_set_line_inverse(esp32->config.uart_port, esp32_line_inverse(&esp32->config, false));
@@ -117,6 +132,7 @@ static LocoNetPort esp32_port(LocoNetEsp32 *esp32) {
 
 static void IRAM_ATTR esp32_line_isr(void *arg) {
     LocoNetEsp32 *const esp32 = arg;
+    if (esp32_before(esp32_clock_us(), esp32->own_until_us)) return;
     BaseType_t woken = pdFALSE;
     xSemaphoreGiveFromISR(esp32->line_active, &woken);
     if (woken) portYIELD_FROM_ISR();
