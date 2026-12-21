@@ -1,0 +1,4 @@
+config LOCONET_ESP32_TIMER_ISR
+    bool
+    default y
+    select ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD

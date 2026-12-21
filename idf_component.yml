@@ -1,4 +1,4 @@
-version: "0.1.0"
+version: "0.2.0"
 description: ESP32 port for loconet-c, a portable LocoNet library
 url: https://github.com/benmusson/loconet-esp32
 repository: https://github.com/benmusson/loconet-esp32.git

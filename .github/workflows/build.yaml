@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         idf: [v5.1.4, latest]
-        example: [monitor, switch, sensor]
+        example: [monitor, switch, sensor, timing]
     container: espressif/idf:${{ matrix.idf }}
     steps:
       - uses: actions/checkout@v4

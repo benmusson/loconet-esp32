@@ -1,0 +1,5 @@
+dependencies:
+  idf: ">=5.1"
+  benmusson/loconet-esp32:
+    version: "*"
+    override_path: "../../../"

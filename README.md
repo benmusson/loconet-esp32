@@ -17,7 +17,7 @@ Add the component to your project's `main/idf_component.yml`. It pulls in locone
 dependencies:
   benmusson/loconet-esp32:
     git: https://github.com/benmusson/loconet-esp32.git
-    version: v0.1.0
+    version: v0.2.0
 ```
 
 Set up a `LocoNet`, then attach the ESP32 port to it:
@@ -43,9 +43,28 @@ void app_main(void) {
 `tx_invert` and `rx_invert` describe the board. Set `tx_invert` when the transmit driver inverts, as an
 open-collector transistor does.
 
-The port runs one task for the UART events, and the LocoNet callbacks run on it. `loconet_send` never blocks
-and is safe from any task. The [loconet-c README](https://github.com/benmusson/loconet-c) covers messages,
-callbacks and sending.
+The port runs one task, and the LocoNet callbacks run on it. `loconet_send` never blocks and is safe from any
+task. The [loconet-c README](https://github.com/benmusson/loconet-c) covers messages, callbacks and sending.
+
+## Tuning
+
+Leave `task` out for the defaults: core 1 on a dual-core chip (core 0 on a single-core one), priority 19, and a
+4096-byte stack. A field left 0 keeps its default.
+
+```c
+.task = {.core = LOCONET_ESP32_CORE_0, .priority = 15, .stack_size = 6144},
+```
+
+The task sets up the UART and the receive-pin interrupt, so their interrupts run on its core. The bus timer is an
+`esp_timer` called from its interrupt, so it takes no hardware timer. At priority 19 the task runs ahead of lwIP
+(18), so lwIP's task can't pre-empt it.
+
+`loconet_esp32_timing()` reports how late the timed wake-ups ran and how often the UART buffer overflowed.
+`examples/timing` logs it every 10 seconds. On the loconet-esp32-web-gateway board, with four browsers loading at
+once, 96.6% of wake-ups ran within one bit time (60 µs). In 0.1.0 it was 59%.
+
+`loconet_esp32_attach()` logs a warning for a setting that hurts the timing: a priority at or below lwIP's while
+lwIP can run on any core, a GPIO interrupt service installed before the port, or the console's UART.
 
 ## Examples
 
@@ -55,6 +74,7 @@ Each example shows one part of the API:
 - `examples/switch` moves switch 1 every 2 seconds, sending ON and then OFF 200 ms later, and logs what
   `on_transmitted` reports for each request.
 - `examples/sensor` reads two GPIO pins and sends an input report whenever one changes.
+- `examples/timing` sets the task fields and logs `loconet_esp32_timing()` every 10 seconds.
 
 They use UART 1 with TX on GPIO 5 and RX on GPIO 4, as on the ESP32 LocoNet/RS485 board. Change
 `loconet_esp32_config` at the top of `main.c` for other wiring. Build an example with `idf.py build` from its
