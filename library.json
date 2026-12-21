@@ -1,0 +1,29 @@
+{
+  "name": "loconet-esp32",
+  "version": "0.2.0",
+  "description": "ESP32 port for loconet-c, a portable LocoNet library",
+  "keywords": ["loconet", "digitrax", "model railway", "esp32"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benmusson/loconet-esp32.git"
+  },
+  "authors": [{"name": "Ben Musson", "maintainer": true}],
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/benmusson/loconet-esp32",
+  "frameworks": ["espidf", "arduino"],
+  "platforms": "espressif32",
+  "headers": "loconet_esp32.h",
+  "dependencies": [
+    {
+      "name": "loconet-c",
+      "version": "https://github.com/benmusson/loconet-c.git#v0.2.0"
+    }
+  ],
+  "examples": [
+    "examples/*/*.ino",
+    "idf_examples/*/main/main.c"
+  ],
+  "export": {
+    "exclude": [".github"]
+  }
+}

@@ -1,7 +1,7 @@
 PROJECT_NAME           = loconet-esp32
 PROJECT_NUMBER         = $(LOCONET_DOCS_VERSION)
 PROJECT_BRIEF          = "ESP32 port for loconet-c"
-INPUT                  = loconet_esp32.h README.md
+INPUT                  = src/loconet_esp32.h README.md
 USE_MDFILE_AS_MAINPAGE = README.md
 OUTPUT_DIRECTORY       = build/docs
 OPTIMIZE_OUTPUT_FOR_C  = YES

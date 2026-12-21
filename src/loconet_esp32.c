@@ -188,12 +188,34 @@ static void IRAM_ATTR esp32_line_isr(void *arg) {
     if (woken) portYIELD_FROM_ISR();
 }
 
+#if CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD
+#define ESP32_TIMER_DISPATCH ESP_TIMER_ISR
+
 static void IRAM_ATTR esp32_timer_fired(void *arg) {
     LocoNetEsp32 *const esp32 = arg;
     BaseType_t woken = pdFALSE;
     xSemaphoreGiveFromISR(esp32->wake, &woken);
     if (woken) esp_timer_isr_dispatch_need_yield();
 }
+
+static void esp32_warn_timer_dispatch(void) {
+}
+#else
+#define ESP32_TIMER_DISPATCH ESP_TIMER_TASK
+
+static void esp32_timer_fired(void *arg) {
+    LocoNetEsp32 *const esp32 = arg;
+    xSemaphoreGive(esp32->wake);
+}
+
+static void esp32_warn_timer_dispatch(void) {
+    ESP_LOGW(
+        ESP32_LOG_TAG,
+        "the bus timer runs from the esp_timer task, which is slower than its interrupt. Turn on "
+        "CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD for tighter bus timing."
+    );
+}
+#endif
 
 static void esp32_uart_data(LocoNetEsp32 *esp32, const uart_event_t *event) {
     uint8_t bytes[ESP32_READ_CHUNK];
@@ -345,7 +367,7 @@ static esp_err_t esp32_start_timer(LocoNetEsp32 *esp32) {
     const esp_timer_create_args_t args = {
         .callback = esp32_timer_fired,
         .arg = esp32,
-        .dispatch_method = ESP_TIMER_ISR,
+        .dispatch_method = ESP32_TIMER_DISPATCH,
         .name = ESP32_TASK_NAME,
     };
     return esp_timer_create(&args, &esp32->timer);
@@ -473,6 +495,7 @@ static esp_err_t esp32_start(LocoNetEsp32 *esp32) {
     if (!esp32_core_exists(esp32->config.task.core)) return ESP_ERR_INVALID_ARG;
     esp32_warn_lwip(&esp32->config.task);
     esp32_warn_console(&esp32->config);
+    esp32_warn_timer_dispatch();
     const esp_err_t err = esp32_create_semaphores(esp32);
     return err == ESP_OK ? esp32_start_task(esp32) : err;
 }

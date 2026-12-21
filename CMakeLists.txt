@@ -5,7 +5,7 @@ else()
 endif()
 
 idf_component_register(
-    SRCS "loconet_esp32.c"
-    INCLUDE_DIRS "."
+    SRCS "src/loconet_esp32.c"
+    INCLUDE_DIRS "src"
     REQUIRES ${LOCONET_ESP32_DRIVERS} esp_timer loconet-c
 )

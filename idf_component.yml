@@ -8,7 +8,12 @@ dependencies:
   idf: ">=5.1"
   loconet-c:
     git: https://github.com/benmusson/loconet-c.git
-    version: v0.1.1
+    version: v0.2.0
+examples:
+  - path: idf_examples/monitor
+  - path: idf_examples/sensor
+  - path: idf_examples/switch
+  - path: idf_examples/timing
 files:
   exclude:
     - ".github/**"

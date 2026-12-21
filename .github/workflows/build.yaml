@@ -5,22 +5,83 @@ on:
   pull_request:
 
 jobs:
-  examples:
+  idf:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        idf: [v5.1.4, latest]
-        example: [monitor, switch, sensor, timing]
+        idf: [v5.1.4, v5.3.6, v5.5.7]
+        example: [monitor, sensor, switch, timing]
     container: espressif/idf:${{ matrix.idf }}
     steps:
       - uses: actions/checkout@v4
       - name: Build
         shell: bash
-        working-directory: examples/${{ matrix.example }}
+        working-directory: idf_examples/${{ matrix.example }}
         run: |
           . "$IDF_PATH/export.sh"
           idf.py build
+
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sketch: [Monitor, Sensor, Switch, Timing]
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: loconet-esp32
+      - uses: actions/checkout@v4
+        with:
+          repository: benmusson/loconet-c
+          ref: v0.2.0
+          path: loconet-c
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+      - name: Build
+        run: >-
+          arduino-cli compile --fqbn esp32:esp32:esp32 --library loconet-c --library loconet-esp32 --warnings all
+          loconet-esp32/examples/${{ matrix.sketch }}
+
+  platformio:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - framework: arduino
+            example: examples/Monitor/Monitor.ino
+          - framework: arduino
+            example: examples/Sensor/Sensor.ino
+          - framework: arduino
+            example: examples/Switch/Switch.ino
+          - framework: arduino
+            example: examples/Timing/Timing.ino
+          - framework: espidf
+            example: idf_examples/monitor/main/main.c
+          - framework: espidf
+            example: idf_examples/sensor/main/main.c
+          - framework: espidf
+            example: idf_examples/switch/main/main.c
+          - framework: espidf
+            example: idf_examples/timing/main/main.c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build
+        run: >-
+          pio ci ${{ matrix.example }} --lib . --board esp32dev
+          --project-option="platform=espressif32" --project-option="framework=${{ matrix.framework }}"
 
   format:
     runs-on: ubuntu-latest

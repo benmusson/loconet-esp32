@@ -9,9 +9,9 @@ The API reference for the latest release is at
 
 Versions before 1.0 may change the API in any release. CHANGELOG.md lists each change.
 
-## Using it
+## Installing
 
-Add the component to your project's `main/idf_component.yml`. It pulls in loconet-c:
+ESP-IDF 5.1 or later: add the component to your project's `main/idf_component.yml`. It pulls in loconet-c.
 
 ```yaml
 dependencies:
@@ -19,6 +19,20 @@ dependencies:
     git: https://github.com/benmusson/loconet-esp32.git
     version: v0.2.0
 ```
+
+Arduino IDE, with Arduino-ESP32 3.0 or later: until both libraries are in the Library Manager, download the
+source zips of the [loconet-c](https://github.com/benmusson/loconet-c/releases) and
+[loconet-esp32](https://github.com/benmusson/loconet-esp32/releases) releases. Add loconet-c first, then
+loconet-esp32, each with Sketch > Include Library > Add .ZIP Library.
+
+PlatformIO, with `framework = espidf` or `framework = arduino`: add it to `lib_deps` in `platformio.ini`. It pulls
+in loconet-c.
+
+```ini
+lib_deps = https://github.com/benmusson/loconet-esp32.git#v0.2.0
+```
+
+## Using it
 
 Set up a `LocoNet`, then attach the ESP32 port to it:
 
@@ -59,26 +73,34 @@ The task sets up the UART and the receive-pin interrupt, so their interrupts run
 `esp_timer` called from its interrupt, so it takes no hardware timer. At priority 19 the task runs ahead of lwIP
 (18), so lwIP's task can't pre-empt it.
 
-`loconet_esp32_timing()` reports how late the timed wake-ups ran and how often the UART buffer overflowed.
-`examples/timing` logs it every 10 seconds. On the loconet-esp32-web-gateway board, with four browsers loading at
+The timer's interrupt needs `CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD`. In an ESP-IDF build the component's
+Kconfig turns it on. Arduino and PlatformIO builds don't read that Kconfig, and Arduino-ESP32's prebuilt
+configuration leaves the option off, so there the timer runs from the `esp_timer` task, which is slower. With
+PlatformIO's espidf framework, add `CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD=y` to `sdkconfig.defaults`.
+
+`loconet_esp32_timing()` reports how late the timed wake-ups ran and how often the UART buffer overflowed. The
+timing example prints it every 10 seconds. On the loconet-esp32-web-gateway board, with four browsers loading at
 once, 96.6% of wake-ups ran within one bit time (60 µs). In 0.1.0 it was 59%.
 
 `loconet_esp32_attach()` logs a warning for a setting that hurts the timing: a priority at or below lwIP's while
-lwIP can run on any core, a GPIO interrupt service installed before the port, or the console's UART.
+lwIP can run on any core, a GPIO interrupt service installed before the port, the console's UART, or the timer
+running from the `esp_timer` task. Arduino-ESP32's configuration compiles out ESP-IDF warning logs, so these
+warnings don't appear in Arduino builds.
 
 ## Examples
 
-Each example shows one part of the API:
+Each example shows one part of the API. The ESP-IDF projects in `idf_examples/` log with `ESP_LOG`, and the
+Arduino sketches in `examples/` do the same with `Serial`:
 
-- `examples/monitor` logs every message on the bus, decoding speed, switch and sensor messages.
-- `examples/switch` moves switch 1 every 2 seconds, sending ON and then OFF 200 ms later, and logs what
+- `monitor` and `Monitor` log every message on the bus, decoding speed, switch and sensor messages.
+- `switch` and `Switch` move switch 1 every 2 seconds, sending ON and then OFF 200 ms later, and log what
   `on_transmitted` reports for each request.
-- `examples/sensor` reads two GPIO pins and sends an input report whenever one changes.
-- `examples/timing` sets the task fields and logs `loconet_esp32_timing()` every 10 seconds.
+- `sensor` and `Sensor` read two GPIO pins and send an input report whenever one changes.
+- `timing` and `Timing` set the task fields and log `loconet_esp32_timing()` every 10 seconds.
 
 They use UART 1 with TX on GPIO 5 and RX on GPIO 4, as on the ESP32 LocoNet/RS485 board. Change
-`loconet_esp32_config` at the top of `main.c` for other wiring. Build an example with `idf.py build` from its
-folder.
+`loconet_esp32_config` at the top of each example for other wiring. Build an ESP-IDF example with `idf.py build`
+from its folder.
 
 ## Formatting
 
@@ -92,8 +114,8 @@ git ls-files '*.c' '*.h' | xargs clang-format -i
 
 ## Documentation
 
-The API reference comes from the Doxygen comments in `loconet_esp32.h`. CI builds it on every push and fails on a
-documentation error, and each release tag publishes it to GitHub Pages. To build it locally:
+The API reference comes from the Doxygen comments in `src/loconet_esp32.h`. CI builds it on every push and fails
+on a documentation error, and each release tag publishes it to GitHub Pages. To build it locally:
 
 ```sh
 mkdir -p build
