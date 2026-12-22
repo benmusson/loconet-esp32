@@ -73,14 +73,14 @@ The task sets up the UART and the receive-pin interrupt, so their interrupts run
 `esp_timer` called from its interrupt, so it takes no hardware timer. At priority 19 the task runs ahead of lwIP
 (18), so lwIP's task can't pre-empt it.
 
-The timer's interrupt needs `CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD`. In an ESP-IDF build the component's
-Kconfig turns it on. Arduino and PlatformIO builds don't read that Kconfig, and Arduino-ESP32's prebuilt
-configuration leaves the option off, so there the timer runs from the `esp_timer` task, which is slower. With
-PlatformIO's espidf framework, add `CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD=y` to `sdkconfig.defaults`.
+With PlatformIO's espidf framework, add `CONFIG_ESP_TIMER_SUPPORTS_ISR_DISPATCH_METHOD=y` to `sdkconfig.defaults`.
+The timer's interrupt needs it. An ESP-IDF build gets it from the component's Kconfig, which PlatformIO doesn't
+read. Arduino-ESP32's prebuilt configuration leaves it off, so Arduino builds run the timer from the `esp_timer`
+task, which is slower.
 
 `loconet_esp32_timing()` reports how late the timed wake-ups ran and how often the UART buffer overflowed. The
 timing example prints it every 10 seconds. On the loconet-esp32-web-gateway board, with four browsers loading at
-once, 96.6% of wake-ups ran within one bit time (60 µs). In 0.1.0 it was 59%.
+once, 96.6% of wake-ups ran within one bit time (60 µs).
 
 `loconet_esp32_attach()` logs a warning for a setting that hurts the timing: a priority at or below lwIP's while
 lwIP can run on any core, a GPIO interrupt service installed before the port, the console's UART, or the timer
@@ -89,8 +89,8 @@ warnings don't appear in Arduino builds.
 
 ## Examples
 
-Each example shows one part of the API. The ESP-IDF projects in `idf_examples/` log with `ESP_LOG`, and the
-Arduino sketches in `examples/` do the same with `Serial`:
+The ESP-IDF projects in `idf_examples/` log with `ESP_LOG`, and the Arduino sketches in `examples/` do the same
+with `Serial`:
 
 - `monitor` and `Monitor` log every message on the bus, decoding speed, switch and sensor messages.
 - `switch` and `Switch` move switch 1 every 2 seconds, sending ON and then OFF 200 ms later, and log what
@@ -98,7 +98,7 @@ Arduino sketches in `examples/` do the same with `Serial`:
 - `sensor` and `Sensor` read two GPIO pins and send an input report whenever one changes.
 - `timing` and `Timing` set the task fields and log `loconet_esp32_timing()` every 10 seconds.
 
-They use UART 1 with TX on GPIO 5 and RX on GPIO 4, as on the ESP32 LocoNet/RS485 board. Change
+They use UART 1 with TX on GPIO 5 and RX on GPIO 4, as on the loconet-esp32-web-gateway board. Change
 `loconet_esp32_config` at the top of each example for other wiring. Build an ESP-IDF example with `idf.py build`
 from its folder.
 
@@ -114,8 +114,7 @@ git ls-files '*.c' '*.h' | xargs clang-format -i
 
 ## Documentation
 
-The API reference comes from the Doxygen comments in `src/loconet_esp32.h`. CI builds it on every push and fails
-on a documentation error, and each release tag publishes it to GitHub Pages. To build it locally:
+To build the API reference from the Doxygen comments in `src/loconet_esp32.h`:
 
 ```sh
 mkdir -p build
