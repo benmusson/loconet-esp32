@@ -1,6 +1,6 @@
 {
   "name": "loconet-esp32",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "ESP32 port for loconet-c, a portable LocoNet library",
   "keywords": ["loconet", "digitrax", "model railway", "esp32"],
   "repository": {
@@ -16,7 +16,7 @@
   "dependencies": [
     {
       "name": "loconet-c",
-      "version": "https://github.com/benmusson/loconet-c.git#v0.2.0"
+      "version": "https://github.com/benmusson/loconet-c.git#v0.2.1"
     }
   ],
   "examples": [

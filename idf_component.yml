@@ -1,4 +1,4 @@
-version: "0.2.0"
+version: "0.2.1"
 description: ESP32 port for loconet-c, a portable LocoNet library
 url: https://github.com/benmusson/loconet-esp32
 repository: https://github.com/benmusson/loconet-esp32.git
@@ -8,7 +8,7 @@ dependencies:
   idf: ">=5.1"
   loconet-c:
     git: https://github.com/benmusson/loconet-c.git
-    version: v0.2.0
+    version: v0.2.1
 examples:
   - path: idf_examples/monitor
   - path: idf_examples/sensor

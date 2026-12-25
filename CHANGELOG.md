@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-25
+
+- Depends on loconet-c v0.2.1, where DIRF D5 set means reverse.
+
 ## 0.2.0 - 2026-12-21
 
 - `LocoNetEsp32Config` has a `task` field for the port's core, priority and stack size. Left out, the task runs

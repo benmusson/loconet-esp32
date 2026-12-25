@@ -17,7 +17,7 @@ ESP-IDF 5.1 or later: add the component to your project's `main/idf_component.ym
 dependencies:
   benmusson/loconet-esp32:
     git: https://github.com/benmusson/loconet-esp32.git
-    version: v0.2.0
+    version: v0.2.1
 ```
 
 Arduino IDE, with Arduino-ESP32 3.0 or later: until both libraries are in the Library Manager, download the
@@ -29,7 +29,7 @@ PlatformIO, with `framework = espidf` or `framework = arduino`: add it to `lib_d
 in loconet-c.
 
 ```ini
-lib_deps = https://github.com/benmusson/loconet-esp32.git#v0.2.0
+lib_deps = https://github.com/benmusson/loconet-esp32.git#v0.2.1
 ```
 
 ## Using it
